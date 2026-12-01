@@ -1,6 +1,7 @@
 from decimal import Decimal
 from enum import Enum
-from uuid import uuid4, UUID
+from typing import Optional
+from uuid import uuid4
 from bank.abstract_account import AbstractAccount
 from bank.abstract_account import AccountStatus
 from bank.exceptions import AccountClosedError, AccountFrozenError, InsufficientFundsError, InvalidOperationError
@@ -13,14 +14,16 @@ class Currency(str, Enum):
     CNY = "CNY"
 
 class BankAccount(AbstractAccount):
-    def __init__(self, owner: str, currency: Currency, account_id: UUID = uuid4()) -> None:
+    def __init__(
+        self,
+        owner: str,
+        currency: Currency,
+        account_id: Optional[str] = None,
+    ) -> None:
         super().__init__(owner)
         self.owner = owner
         self.currency = currency
-        self.account_id = account_id
-
-        if not self.account_id:
-            self.account_id = uuid4()
+        self.account_id = account_id or uuid4().hex[:8]
 
         if not isinstance(owner, str):
             raise ValueError("Владелец - не пустая строка")
@@ -29,7 +32,11 @@ class BankAccount(AbstractAccount):
             raise ValueError("Валюта отсутствует")
 
     def __str__(self) -> str:
-        return str(self.get_account_info())
+        return (
+            f"владелец {self.owner}, "
+            f"счёт *{self.account_id[-4:]}, статус {self.status.value}, "
+            f"баланс {self._balance:.2f} {self.currency.value}"
+        )
 
     @property
     def status(self) -> AccountStatus:
@@ -58,17 +65,18 @@ class BankAccount(AbstractAccount):
     def _validate_amount(amount) -> None:
         if not isinstance(amount, Decimal):
             raise TypeError("amount должен быть значением типа Decimal")
+        if amount <= 0:
+            raise InvalidOperationError("сумма должна быть больше нуля")
 
     def deposit(self, amount: Decimal) -> None:
         self._validate_active_status()
         self._validate_amount(amount)
-        if amount <= 0:
-            raise InvalidOperationError()
         self._balance += amount
 
     def withdraw(self, amount: Decimal) -> None:
         self._validate_active_status()
-        if self._balance <= 0:
+        self._validate_amount(amount)
+        if amount > self._balance:
             raise InsufficientFundsError()
         self._balance -= amount
 
