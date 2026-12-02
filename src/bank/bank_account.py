@@ -25,14 +25,15 @@ class BankAccount(AbstractAccount):
         self.currency = currency
         self.account_id = account_id or uuid4().hex[:8]
 
-        if not isinstance(owner, str):
-            raise ValueError("Владелец - не пустая строка")
+        if not isinstance(owner, str) or not owner.strip():
+            raise ValueError("имя владельца должно быть непустой строкой")
 
         if not isinstance(currency, Currency):
             raise ValueError("Валюта отсутствует")
 
     def __str__(self) -> str:
         return (
+            f"тип {type(self).__name__}, "
             f"владелец {self.owner}, "
             f"счёт *{self.account_id[-4:]}, статус {self.status.value}, "
             f"баланс {self._balance:.2f} {self.currency.value}"
@@ -62,10 +63,21 @@ class BankAccount(AbstractAccount):
             raise ValueError("Статус должен быть активный") 
         
     @staticmethod
-    def _validate_amount(amount) -> None:
-        if not isinstance(amount, Decimal):
-            raise TypeError("amount должен быть значением типа Decimal")
-        if amount <= 0:
+    def _validate_non_negative_decimal(
+        value: Decimal,
+        field_name: str,
+    ) -> None:
+        if not isinstance(value, Decimal):
+            raise TypeError(f"{field_name} должен быть значением типа Decimal")
+        if value < 0:
+            raise InvalidOperationError(
+                f"{field_name} не может быть отрицательным"
+            )
+
+    @classmethod
+    def _validate_amount(cls, amount: Decimal) -> None:
+        cls._validate_non_negative_decimal(amount, "amount")
+        if amount == 0:
             raise InvalidOperationError("сумма должна быть больше нуля")
 
     def deposit(self, amount: Decimal) -> None:
