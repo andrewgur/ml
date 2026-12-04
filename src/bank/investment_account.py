@@ -21,6 +21,24 @@ class InvestmentAccount(BankAccount):
     def portfolio(self):
         return dict(self._portfolio)
 
+    def withdraw(self, amount: Decimal) -> None:
+        super().withdraw(amount)
+
+    def get_account_info(self) -> dict:
+        info = super().get_account_info()
+        info["portfolio"] = self.portfolio
+        return info
+
+    def __str__(self) -> str:
+        asset_descriptions = []
+
+        for asset_type, amount in self._portfolio.items():
+            description = f"{asset_type}: {amount}"
+            asset_descriptions.append(description)
+
+        assets = ", ".join(asset_descriptions)
+        return f"{super().__str__()}, портфель ({assets})"
+
     @classmethod
     def _validate_asset_type(cls, asset_type: str) -> None:
         if asset_type not in cls.ALLOWED_ASSET_TYPES:

@@ -41,3 +41,16 @@ class SavingsAccount(BankAccount):
         )
         self._balance += interest
         return interest
+
+    def get_account_info(self) -> dict:
+        info = super().get_account_info()
+        info["min_balance"] = self.min_balance
+        info["monthly_interest_rate"] = self.monthly_interest_rate
+        return info
+
+    def __str__(self) -> str:
+        return (
+            f"{super().__str__()}, "
+            f"мин остаток {self.min_balance} {self.currency.value}, "
+            f"ставка {self.monthly_interest_rate}"
+        )

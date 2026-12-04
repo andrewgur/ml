@@ -47,3 +47,18 @@ class PremiumAccount(BankAccount):
             )
 
         self._balance -= total_debit
+
+    def get_account_info(self) -> dict:
+        info = super().get_account_info()
+        info["withdrawal_limit"] = self.withdrawal_limit
+        info["overdraft_limit"] = self.overdraft_limit
+        info["fixed_commission"] = self.fixed_commission
+        return info
+
+    def __str__(self) -> str:
+        return (
+            f"{super().__str__()}, "
+            f"лимит снятия {self.withdrawal_limit} {self.currency.value}, "
+            f"овердрафт {self.overdraft_limit} {self.currency.value}, "
+            f"комиссия {self.fixed_commission} {self.currency.value}"
+        )
