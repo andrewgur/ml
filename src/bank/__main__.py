@@ -1,4 +1,5 @@
 from .demos import (
+    test_bank_system,
     test_bank_accounts,
     test_investment_accounts,
     test_premium_accounts,
@@ -7,6 +8,7 @@ from .demos import (
 
 
 def main() -> None:
+    test_bank_system()
     test_bank_accounts()
     test_savings_accounts()
     test_premium_accounts()

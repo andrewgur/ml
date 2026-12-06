@@ -2,6 +2,8 @@ from decimal import Decimal
 from enum import Enum
 from typing import Optional
 from uuid import uuid4
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from bank.abstract_account import AbstractAccount
 from bank.abstract_account import AccountStatus
 from bank.exceptions import AccountClosedError, AccountFrozenError, InsufficientFundsError, InvalidOperationError
@@ -50,6 +52,7 @@ class BankAccount(AbstractAccount):
         self._status = value
 
     def _validate_active_status(self) -> None:
+        self._validate_operation_time()
         if not self.status:
             raise ValueError("Статус отсутствует")
         
@@ -62,6 +65,12 @@ class BankAccount(AbstractAccount):
         if self.status is not AccountStatus.ACTIVE:
             raise ValueError("Статус должен быть активный") 
         
+    @staticmethod
+    def _validate_operation_time() -> None:
+        now = datetime.now(ZoneInfo("Europe/Moscow"))
+        if now.hour < 5:
+            raise InvalidOperationError("операции запрещены с 00 до 05")
+
     @staticmethod
     def _validate_non_negative_decimal(
         value: Decimal,
