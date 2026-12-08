@@ -3,8 +3,10 @@ from .investment_accounts import test_investment_accounts
 from .premium_accounts import test_premium_accounts
 from .savings_accounts import test_savings_accounts
 from .bank_system import test_bank_system
+from .transactions import test_transactions
 
 __all__ = [
+    "test_transactions",
     "test_bank_system",
     "test_bank_accounts",
     "test_investment_accounts",
