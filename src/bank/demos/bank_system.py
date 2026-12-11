@@ -1,14 +1,14 @@
 from datetime import date, datetime
 from decimal import Decimal
 from unittest.mock import patch
-from bank.abstract_account import AccountStatus
+from bank.accounts.abstract_account import AccountStatus
 from bank.bank import Bank
-from bank.bank_account import BankAccount, Currency
-from bank.client import Client
-from bank.exceptions import AccountFrozenError, InvalidOperationError
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.client.client import Client
+from bank.common.exceptions import AccountFrozenError, InvalidOperationError
 
 def test_bank_system() -> None:
-    with patch("bank.bank_account.datetime") as clock:
+    with patch("bank.accounts.bank_account.datetime") as clock:
         clock.now.return_value = datetime(2026, 12, 4, 12)
         bank = Bank()
         nataly = Client("Натали", "nataly", "active", [], {}, date(1990, 1, 1))

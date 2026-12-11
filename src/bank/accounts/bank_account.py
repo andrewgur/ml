@@ -4,9 +4,9 @@ from typing import Optional
 from uuid import uuid4
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from bank.abstract_account import AbstractAccount
-from bank.abstract_account import AccountStatus
-from bank.exceptions import AccountClosedError, AccountFrozenError, InsufficientFundsError, InvalidOperationError
+from bank.accounts.abstract_account import AbstractAccount
+from bank.accounts.abstract_account import AccountStatus
+from bank.common.exceptions import AccountClosedError, AccountFrozenError, InsufficientFundsError, InvalidOperationError
 
 class Currency(str, Enum):
     RUB = "RUB"

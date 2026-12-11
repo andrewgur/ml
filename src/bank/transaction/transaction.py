@@ -3,8 +3,8 @@ from decimal import Decimal
 from typing import Optional
 from uuid import uuid4
 
-from bank.validators import validate_decimal, validate_non_empty_string
-from .bank_account import BankAccount, Currency
+from bank.common.validators import validate_decimal, validate_non_empty_string
+from bank.accounts.bank_account import BankAccount, Currency
 
 class Transaction:
     ALLOWED_STATUSES = {

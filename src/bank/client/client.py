@@ -1,6 +1,6 @@
 from datetime import date
 from typing import List
-from bank.validators import validate_non_empty_string
+from bank.common.validators import validate_non_empty_string
 
 class Client:
     def __init__(

@@ -1,7 +1,7 @@
 from decimal import Decimal
-from ..bank_account import Currency
-from ..exceptions import InvalidOperationError
-from ..investment_account import InvestmentAccount
+from bank.accounts.bank_account import Currency
+from bank.common.exceptions import InvalidOperationError
+from bank.accounts.investment_account import InvestmentAccount
 
 def test_investment_accounts() -> None:
     growth_rates = {

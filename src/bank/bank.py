@@ -1,19 +1,63 @@
 from typing import Dict, List, Optional
 from decimal import Decimal
-from .abstract_account import AccountStatus
-from .bank_account import BankAccount, Currency
-from .client import Client
-from .exceptions import InvalidOperationError
-from .validators import validate_non_empty_string
+from bank.accounts.abstract_account import AccountStatus
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.client.client import Client
+from bank.common.exceptions import InvalidOperationError
+from bank.common.validators import validate_non_empty_string
+from bank.security.audit_log import AuditLog, LogLevel
+from bank.security.risk_analyzer import RiskAnalyzer
+from bank.transaction.transaction import Transaction
 
 class Bank:
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        risk_analyzer: Optional[RiskAnalyzer] = None,
+        audit_log: Optional[AuditLog] = None,
+    ) -> None:
+        if risk_analyzer is not None and not isinstance(risk_analyzer, RiskAnalyzer):
+            raise TypeError("risk_analyzer должен быть RiskAnalyzer")
+        if audit_log is not None and not isinstance(audit_log, AuditLog):
+            raise TypeError("audit_log должен быть AuditLog")
+        self.risk_analyzer = risk_analyzer
+        self.audit_log = audit_log if audit_log is not None else AuditLog()
         self.clients: Dict[str, Client] = {}
         self.accounts: Dict[str, BankAccount] = {}
         self.secrets: Dict[str, str] = {}
         self.failed_login_attempts: Dict[str, int] = {}
         self.blocked_clients: Dict[str, bool] = {}
         self.bad_actions: List[str] = []
+
+    def log_transaction(
+        self, transaction: Transaction, level: LogLevel, message: str
+    ) -> None:
+        client_id = None
+        for client in self.clients.values():
+            if transaction.sender.account_id in client.account_numbers:
+                client_id = client.client_id
+                break
+        self.audit_log.add_entry(level, message, client_id, transaction.transaction_id)
+
+    def check_transaction_risk(self, transaction: Transaction) -> None:
+        self._validate_registered_account(transaction.sender)
+        if self.risk_analyzer is None:
+            raise InvalidOperationError("анализатор риска не настроен")
+
+        result = self.risk_analyzer.analyze_transaction(transaction)
+        self.risk_analyzer.record_transaction(transaction)
+        level = LogLevel.INFO
+        if result["risk_level"] == "medium":
+            level = LogLevel.WARNING
+        elif result["risk_level"] == "high":
+            level = LogLevel.CRITICAL
+
+        message = "риск " + result["risk_level"]
+        if result["reasons"]:
+            message += ": " + ", ".join(result["reasons"])
+        self.log_transaction(transaction, level, message)
+        if result["risk_level"] == "high":
+            self.bad_actions.append(message)
+            raise InvalidOperationError("перевод заблокирован: " + message)
 
     def _validate_registered_client(self, client: Client) -> None:
         if not isinstance(client, Client):

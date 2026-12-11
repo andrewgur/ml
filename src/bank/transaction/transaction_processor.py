@@ -1,13 +1,15 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, List, Tuple
-from .bank_account import BankAccount, Currency
-from .premium_account import PremiumAccount
-from .savings_account import SavingsAccount
-from .exceptions import AccountFrozenError, InsufficientFundsError, AccountError
-from .validators import validate_decimal, validate_time
-from .transaction import Transaction
-from .transaction_queue import TransactionQueue
+from typing import Dict, List, Tuple, Optional
+from bank.bank import Bank
+from bank.security.audit_log import LogLevel
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.accounts.premium_account import PremiumAccount
+from bank.accounts.savings_account import SavingsAccount
+from bank.common.exceptions import AccountFrozenError, InsufficientFundsError, AccountError
+from bank.common.validators import validate_decimal, validate_time
+from bank.transaction.transaction import Transaction
+from bank.transaction.transaction_queue import TransactionQueue
 
 class TransactionProcessor:
     def __init__(
@@ -17,6 +19,7 @@ class TransactionProcessor:
         external_commission_rate: Decimal,
         max_retries: int = 3,
         retry_delay: timedelta = timedelta(minutes=1),
+        bank: Optional[Bank] = None,
     ) -> None:
         if not isinstance(queue, TransactionQueue):
             raise TypeError("queue должен быть TransactionQueue")
@@ -28,6 +31,9 @@ class TransactionProcessor:
         if not isinstance(retry_delay, timedelta) or retry_delay <= timedelta(0):
             raise ValueError("retry_delay должен быть положительным timedelta")
 
+        if bank is not None and not isinstance(bank, Bank):
+            raise TypeError("bank должен быть Bank")
+        self.bank = bank
         self.queue = queue
         self.exchange_rates = dict(exchange_rates)
         self.external_commission_rate = external_commission_rate
@@ -111,6 +117,8 @@ class TransactionProcessor:
         transaction.set_status("processing")
         transaction.attempts += 1
         try:
+            if self.bank is not None:
+                self.bank.check_transaction_risk(transaction)
             self.validate_transaction(transaction)
             commission = self.calculate_commission(transaction)
             debit = self.convert_currency(
@@ -146,6 +154,9 @@ class TransactionProcessor:
             self.log_error(transaction, error)
             transaction.set_status("failed", str(error) or type(error).__name__)
             raise
+        else:
+            if self.bank is not None:
+                self.bank.log_transaction(transaction, LogLevel.INFO, "перевод выполнен")
 
     def process_queue(self, now: datetime) -> List[Transaction]:
         validate_time(now)
@@ -185,3 +196,7 @@ class TransactionProcessor:
             "attempt": transaction.attempts,
             "created_at": datetime.now(timezone.utc),
         })
+        if self.bank is not None:
+            self.bank.log_transaction(
+                transaction, LogLevel.ERROR, str(error) or type(error).__name__
+            )

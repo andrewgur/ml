@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Optional
-from .bank_account import BankAccount, Currency
-from .exceptions import InsufficientFundsError
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.common.exceptions import InsufficientFundsError
 
 class SavingsAccount(BankAccount):
     def __init__(

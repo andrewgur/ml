@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Dict, Optional
-from .bank_account import BankAccount, Currency
-from .exceptions import InsufficientFundsError, InvalidOperationError
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.common.exceptions import InsufficientFundsError, InvalidOperationError
 
 class InvestmentAccount(BankAccount):
     ALLOWED_ASSET_TYPES = frozenset({"stocks", "bonds", "etf"})

@@ -1,7 +1,7 @@
 from decimal import Decimal
-from ..abstract_account import AccountStatus
-from ..bank_account import BankAccount, Currency
-from ..exceptions import AccountFrozenError
+from bank.accounts.abstract_account import AccountStatus
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.common.exceptions import AccountFrozenError
 
 def test_bank_accounts() -> None:
     active_account = BankAccount("Натали", currency=Currency.RUB)

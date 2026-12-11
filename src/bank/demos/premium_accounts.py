@@ -1,7 +1,7 @@
 from decimal import Decimal
-from ..bank_account import Currency
-from ..exceptions import InvalidOperationError
-from ..premium_account import PremiumAccount
+from bank.accounts.bank_account import Currency
+from bank.common.exceptions import InvalidOperationError
+from bank.accounts.premium_account import PremiumAccount
 
 def test_premium_accounts() -> None:
     first_account = PremiumAccount(

@@ -1,7 +1,7 @@
 from decimal import Decimal
-from ..bank_account import Currency
-from ..exceptions import InsufficientFundsError
-from ..savings_account import SavingsAccount
+from bank.accounts.bank_account import Currency
+from bank.common.exceptions import InsufficientFundsError
+from bank.accounts.savings_account import SavingsAccount
 
 def test_savings_accounts() -> None:
     first_account = SavingsAccount(

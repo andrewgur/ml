@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from bank.validators import validate_time
-from .transaction import Transaction
+from bank.common.validators import validate_time
+from bank.transaction.transaction import Transaction
 
 class TransactionQueue:
     def __init__(self) -> None:

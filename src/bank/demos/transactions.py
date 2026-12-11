@@ -2,13 +2,13 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from unittest.mock import patch
 
-from bank.bank_account import BankAccount, Currency
-from bank.transaction import Transaction
-from bank.transaction_processor import TransactionProcessor
-from bank.transaction_queue import TransactionQueue
+from bank.accounts.bank_account import BankAccount, Currency
+from bank.transaction.transaction import Transaction
+from bank.transaction.transaction_processor import TransactionProcessor
+from bank.transaction.transaction_queue import TransactionQueue
 
 def test_transactions() -> None:
-    with patch("bank.bank_account.datetime") as clock:
+    with patch("bank.accounts.bank_account.datetime") as clock:
         clock.now.return_value = datetime(2026, 12, 8, 12)
         now = datetime.now(timezone.utc)
         sender = BankAccount("Натали", Currency.RUB)

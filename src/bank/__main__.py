@@ -1,4 +1,5 @@
 from .demos import (
+    test_audit_and_risk,
     test_transactions,
     test_bank_system,
     test_bank_accounts,
@@ -15,6 +16,7 @@ def main() -> None:
     test_premium_accounts()
     test_investment_accounts()
     test_transactions()
+    test_audit_and_risk()
     print("-------всё гуд----------")
 
 
